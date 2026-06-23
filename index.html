@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>奧特塔羅魔法占卜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           【全域外觀設定】原生手機 App 緊湊風格
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0b0813;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .phone-wrapper {
+            width: 100%;
+            max-width: 430px; 
+            height: 100vh;
+            background-color: #120d24;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 24px rgba(0,0,0,0.8);
+            overflow: hidden;
+        }
+
+        .top-nav {
+            height: 60px;
+            background-color: #1a1333;
+            display: flex;
+            border-bottom: 2px solid #2d1f42;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #888;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item.active {
+            color: #bb86fc;
+            background-color: #231942;
+            border-bottom: 3px solid #bb86fc;
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 40px;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        h2 {
+            color: #bb86fc;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .welcome-box {
+            background: linear-gradient(135deg, #1e152a 0%, #2a1b40 100%);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #4a356e;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #e0e0e0;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: #1a1424;
+            border: 1px solid #3d2b5c;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn-purple { background-color: #6200ee; color: #fff; box-shadow: 0 4px 12px rgba(98,0,238,0.4); }
+        .btn-cyan { background-color: #03dac6; color: #000; box-shadow: 0 4px 12px rgba(3,218,198,0.4); }
+
+        /* 抽牌儀式感區塊 */
+        .loading-box {
+            display: none;
+            text-align: center;
+            padding: 30px 10px;
+            background-color: #161124;
+            border-radius: 12px;
+            margin-top: 25px;
+            border: 1px dashed #bb86fc;
+        }
+
+        .premium-loading-box {
+            display: none;
+            text-align: center;
+            padding: 35px 15px;
+            background: linear-gradient(135deg, #1f1235 0%, #110822 100%);
+            border-radius: 12px;
+            margin-top: 25px;
+            border: 2px solid #ffb74d;
+            box-shadow: 0 0 20px rgba(255,183,77,0.3);
+        }
+
+        .card-shuffling {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .mini-card {
+            width: 45px;
+            height: 75px;
+            background: linear-gradient(45deg, #4a154b, #6200ee);
+            border: 2px solid #bb86fc;
+            border-radius: 6px;
+            animation: cardFloat 1.2s infinite ease-in-out;
+        }
+        .mini-card:nth-child(2) { animation-delay: 0.2s; }
+        .mini-card:nth-child(3) { animation-delay: 0.4s; }
+
+        .gold-card {
+            width: 48px;
+            height: 80px;
+            background: linear-gradient(45deg, #ffb74d, #6200ee);
+            border: 2px solid #ffb74d;
+            border-radius: 6px;
+            animation: cardFloatGold 1s infinite ease-in-out;
+        }
+        .gold-card:nth-child(2) { animation-delay: 0.15s; }
+        .gold-card:nth-child(3) { animation-delay: 0.3s; }
+        .gold-card:nth-child(4) { animation-delay: 0.45s; }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); box-shadow: 0 10px 20px rgba(187,134,252,0.4); }
+        }
+
+        @keyframes cardFloatGold {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-18px) scale(1.05) rotate(-3deg); box-shadow: 0 12px 25px rgba(255,183,77,0.5); }
+        }
+
+        .result-box {
+            margin-top: 25px;
+            background-color: #161124;
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid #bb86fc;
+            display: none;
+        }
+
+        .triangle-grid {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            gap: 8px;
+        }
+        .triangle-card-slot {
+            flex: 1;
+            background-color: #23193a;
+            border: 1px solid #03dac6;
+            padding: 10px 4px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .slot-title { font-size: 11px; color: #03dac6; margin-bottom: 4px; }
+        .slot-cardname { font-size: 12px; font-weight: bold; color: #ffb74d; }
+
+        .recommend-section {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #2c1a14 0%, #1a1424 100%);
+            border: 1px solid #ffb74d;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .premium-card { 
+            background-color: #1a1424; 
+            border: 2px solid #ffb74d; 
+            border-radius: 12px; 
+            padding: 18px; 
+            margin-top: 25px; 
+            position: relative;
+        }
+
+        .blur-container {
+            filter: blur(8px);
+            user-select: none;
+            pointer-events: none;
+            opacity: 0.2;
+            transition: all 0.6s ease;
+        }
+
+        .unlock-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 20, 36, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .unlocked .blur-container {
+            filter: blur(0);
+            user-select: text;
+            pointer-events: auto;
+            opacity: 1;
+        }
+        .unlocked .unlock-overlay {
+            display: none !important;
+        }
+
+        .test-unlock-btn {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 11px;
+            text-decoration: underline;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        .product-card {
+            background-color: #161124;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #2d1f42;
+        }
+        .product-header { display: flex; justify-content: space-between; margin-bottom: 6px; align-items: center; }
+        .product-title { color: #bb86fc; font-weight: bold; font-size: 16px; display: flex; align-items: center; gap: 4px; }
+        .product-price { color: #cf6679; font-weight: bold; font-size: 16px; }
+        .product-spec { font-size: 12px; color: #03dac6; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+        .product-desc { font-size: 13px; color: #d0d0d0; line-height: 1.4; margin-bottom: 8px; }
+        .product-notice { font-size: 11px; color: #ffb74d; background-color: #211910; padding: 6px; border-radius: 4px; margin-bottom: 10px; white-space: pre-line; }
+         
+        .celtic-grid {
+            background-color: #110b1f;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 14px;
+            border: 1px dashed #ffb74d;
+        }
+        .celtic-line {
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            line-height: 1.4;
+        }
+        .celtic-line span {
+            color: #ffb74d;
+            font-weight: bold;
+        }
+
+        .spec-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .spec-btn {
+            background-color: #23193a;
+            border: 1px solid #3d2b5c;
+            color: #ccc;
+            padding: 6px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .spec-btn.active {
+            background-color: #6200ee;
+            border-color: #bb86fc;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-wrapper">
+         
+        <div class="top-nav">
+            <div id="tab-divination" class="nav-item active" onclick="tabSwitch('divination-page')">🔮 占卜中心</div>
+            <div id="tab-shop" class="nav-item" onclick="tabSwitch('shop-page')">🛍️ 魔法商店</div>
+        </div>
+
+        <div class="content-scroll">
+
+            <!-- ==========================================================================
+                分頁一：占卜中心
+                ========================================================================== -->
+            <div id="divination-page" class="page active">
+                <h2>奧特神秘占卜</h2>
+                <div class="welcome-box">
+                    請輸入您的個人資料，導師將為您連結當下磁場，開啟經典「聖三角牌陣」觀測您的命運局勢。
+                </div>
+
+                <div class="form-group"><label>📝 姓名</label><input type="text" id="user-name" placeholder="例如：張小明"></div>
+                <div class="form-group"><label>📅 西元生日</label><input type="date" id="user-birthday"></div>
+                <div class="form-group"><label>❓ 請輸入您想請示的問題</label><textarea id="user-question" rows="4" placeholder="例如：2026下半年財運如何？"></textarea></div>
+
+                <button class="btn btn-purple" onclick="startDivinationFlow()">✨ 開啟免費聖三角占卜</button>
+
+                <!-- 一階：免費占卜動態等待區 -->
+                <div id="loading-area" class="loading-box">
+                    <div class="card-shuffling"><div class="mini-card"></div><div class="mini-card"></div><div class="mini-card"></div></div>
+                    <p style="color:#03dac6; font-size:14px; font-weight:bold; letter-spacing:1px;">奧特導師正在為您感應磁場、隨機抽牌中...</p>
+                </div>
+
+                <!-- 免費占卜結果顯示區 -->
+                <div id="result-area" class="result-box">
+                    <h3 style="color: #03dac6; margin-bottom: 12px; text-align: center;">📐 聖三角分析結果</h3>
+                     
+                    <div class="triangle-grid">
+                        <div class="triangle-card-slot"><div class="slot-title">過去</div><div id="slot-p" class="slot-cardname"></div></div>
+                        <div class="triangle-card-slot"><div class="slot-title">現在</div><div id="slot-n" class="slot-cardname"></div></div>
+                        <div class="triangle-card-slot"><div class="slot-title">未來</div><div id="slot-f" class="slot-cardname"></div></div>
+                    </div>
+
+                    <p id="result-text" style="line-height: 1.6; color: #e0e0e0; white-space: pre-line; font-size: 14px; margin-top:15px;"></p>
+                    <div id="recommend-area" class="recommend-section"></div>
+                </div>
+
+                <!-- 二階：付費專屬重組抽牌儀式感區塊 -->
+                <div id="premium-loading-area" class="premium-loading-box">
+                    <div class="card-shuffling">
+                        <div class="gold-card"></div><div class="gold-card"></div><div class="gold-card"></div><div class="gold-card"></div>
+                    </div>
+                    <p style="color:#ffb74d; font-size:15px; font-weight:bold; letter-spacing:1px; margin-bottom:5px;">🌟 塞爾特十字金光大陣·啟動中</p>
+                    <p style="color:#bbb; font-size:12px;">功德款已對接，正在為您重新洗牌、切牌、排列核心宿命牌...</p>
+                </div>
+
+                <!-- 付費高階解鎖區 -->
+                <div id="premium-gate" class="premium-card">
+                     
+                    <!-- 未付費覆蓋層 -->
+                    <div class="unlock-overlay" id="gate-overlay">
+                        <h4 style="color: #ffb74d; margin-bottom: 10px;">🔒 塞爾特十字天機已被佈下</h4>
+                        <p style="font-size: 13px; color: #b0b0b0; line-height: 1.5; margin-bottom: 15px;">
+                            導師已為您同步起陣「高階塞爾特十字5張大牌全盤分析」。點擊下方解鎖，即可瞬間看透潛意識阻礙、周遭干擾與最終宿命結局！
+                        </p>
+                        <div style="display: flex; justify-content: space-between; width: 100%; max-width: 200px; margin-bottom: 15px; font-weight: bold;">
+                            <span style="color: #03dac6;">專業5張牌占卜 (塔羅AI占卜)</span>
+                            <span style="color: #cf6679;">$188 TWD</span>
+                        </div>
+                        <a href="https://p.ecpay.com.tw/9523E7A" target="_blank" class="btn btn-cyan" style="font-size:15px; padding:10px 25px;" onclick="return checkPremiumForm()">🛒 付費解鎖塞爾特十字報告</a>
+                        <button type="button" class="test-unlock-btn" onclick="askTestPassword()">[ 店長測試密碼解鎖 ]</button>
+                    </div>
+
+                    <!-- 密念報告正文 -->
+                    <div class="blur-container" id="report-text-container">
+                        <h3 style="color: #ffb74d; text-align: center; margin-bottom: 12px;">🌟 塞爾特十字大牌陣·高階核心神諭</h3>
+                         
+                        <div class="celtic-grid">
+                            <div class="celtic-line">位置 ① 核心現狀：<span id="celtic-s1">--</span></div>
+                            <div class="celtic-line">位置 ② 潛意識阻礙：<span id="celtic-s2">--</span></div>
+                            <div class="celtic-line">位置 ③ 環境外在干擾：<span id="celtic-s3">--</span></div>
+                            <div class="celtic-line">位置 ④ 最终命運結局：<span id="celtic-s4">--</span></div>
+                            <div class="celtic-line">位置 ⑤ 導師天機神諭：<span id="celtic-s5">--</span></div>
+                        </div>
+
+                        <div id="premium-ai-analysis" style="line-height: 1.7; font-size: 14px; color: #f0f0f0; white-space: pre-line;"></div>
+
+                        <!-- 智能交叉推薦 -->
+                        <div id="premium-shop-recommend" class="recommend-section" style="margin-top:20px; border-color:#03dac6;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================================================
+                分頁二：魔法商店
+                ========================================================================== -->
+            <div id="shop-page" class="page">
+                <h2>奧特魔法商店</h2>
+                 
+                <div class="product-card">
+                    <div class="product-header">
+                        <span class="product-title">🕯️ 塔羅魔法蠟燭 (小)</span>
+                        <span class="product-price">$1,200</span>
+                    </div>
+                    <div class="product-spec">✨ 規格：迷你小調能罐 / 🍀幸運、💰財運、💼事業、❤️桃花</div>
+                    <p class="product-desc">功效：點燃法陣火元素魔法能量，依據不同容量與能量帶來強大微調效果。</p>
+                    <div class="product-notice">請備註需要功效的蠟燭（幸運，財運，事業，桃花）&#10;請選擇蠟燭使用的方式：&#10;1. 每日代點服務，完成會拍照錄影傳送到LINE帳號&#10;2. 自用，711賣貨便寄出請填（名字:手機:門市:）</div>
+                    <a href="https://p.ecpay.com.tw/4B46DBD" target="_blank" class="btn btn-purple" style="padding:8px 12px; font-size:13px; width:auto; max-width:120px; margin-left:auto;">🔥 前往購買</a>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-header">
+                        <span class="product-title">🕯️✨ 塔羅魔法蠟燭 (大)</span>
+                        <span class="product-price">$3,600</span>
+                    </div>
+                    <div class="product-spec">✨ 規格：能量加強大容量罐 / 🍀幸運、💰財運、💼事業、❤️桃花</div>
+                    <p class="product-desc">功效：大容量高純度魔法能量，專門針對膠著運勢進行強力破局與大補能量。</p>
+                    <div class="product-notice">請備註需要功效的蠟燭（幸運，財運，事業，桃花）&#10;請選擇蠟燭使用的方式：&#10;1. 每日代點服務，完成會拍照錄影傳送到LINE帳號&#10;2. 自用，711賣貨便寄出請填（名字:手機:門市:）</div>
+                    <a href="https://p.ecpay.com.tw/4C6FE85" target="_blank" class="btn btn-purple" style="padding:8px 12px; font-size:13px; width:auto; max-width:120px; margin-left:auto;">🔥 前往購買</a>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-header">
+                        <span class="product-title">邪氣散 💢 燒小人儀式</span>
+                        <span class="product-price">$1,800</span>
+                    </div>
+                    <div class="product-spec">✨ 規格：客製化單一科儀</div>
+                    <p class="product-desc">功效：精準驅散身邊負能量、斬斷口舌是非與背後冷箭，使惡靈小人速速退散。</p>
+                    <div class="product-notice">備註：燒小人儀式完成後會拍照錄影傳送到LINE帳號或IG帳號，請留下帳號ID。</div>
+                    <a href="https://p.ecpay.com.tw/354882C" target="_blank" class="btn btn-purple" style="padding:8px 12px; font-size:13px; width:auto; max-width:120px; margin-left:auto;">⚡ 前往購買</a>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-header">
+                        <span class="product-title">🥮💰 塔羅錢餅招財儀式</span>
+                        <span class="product-price" id="qianbing-price">$3,600</span>
+                    </div>
+                    <div class="product-spec" style="margin-bottom:8px;">✨ 選擇招財規格：</div>
+                    <div class="spec-tabs">
+                        <button class="spec-btn active" onclick="switchQianbing(3, 3600, 'https://p.ecpay.com.tw/B8316FC', this)">🥮x3 錢餅 ($3,600)</button>
+                        <button class="spec-btn" onclick="switchQianbing(6, 7200, 'https://p.ecpay.com.tw/E293AD6', this)">🥮x6 錢餅 ($7,200)</button>
+                        <button class="spec-btn" onclick="switchQianbing(9, 10800, 'https://p.ecpay.com.tw/4E096D9', this)">🥮x9 錢餅 ($10,800)</button>
+                    </div>
+                    <p class="product-desc">功效：殿堂級正宗法力灌注，財富增量首選，堪稱魔法界的最強財庫大補帖。</p>
+                    <div class="product-notice">備註：燒錢餅儀式完成後會拍照錄影傳送至LINE帳號或IG帳號，請留下帳號ID。</div>
+                    <a id="qianbing-link" href="https://p.ecpay.com.tw/B8316FC" target="_blank" class="btn btn-purple" style="padding:8px 12px; font-size:13px; width:auto; max-width:120px; margin-left:auto;">🪙 金安祈福</a>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-header">
+                        <span class="product-title">🪔 調氣香椎</span>
+                        <span class="product-price">$3,600</span>
+                    </div>
+                    <div class="product-spec">✨ 規格：一盒精裝30顆 / 🍀幸運、💰財運、💼事業、❤️桃花</div>
+                    <p class="product-desc">功效：透過草本薰香溫和修正環境氣場與自身磁場，適合每日晨間調氣使用。</p>
+                    <div class="product-notice">請備註需要功效的蠟燭(幸運、財運、事業、桃花)&#10;711賣貨便寄出 名字：手機：門市：</div>
+                    <a href="https://p.ecpay.com.tw/B3B1AAC" target="_blank" class="btn btn-purple" style="padding:8px 12px; font-size:13px; width:auto; max-width:120px; margin-left:auto;">💨 前往購買</a>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-header">
+                        <span class="product-title">🧂 淨化靈鹽</span>
+                        <span class="product-price">$1,200</span>
+                    </div>
+                    <div class="product-spec">✨ 規格：一盒精入4小包</div>
+                    <p class="product-desc">功效：強效吸附沾染的負能量與周遭污垢氣，除穢、淨化、重整防護罩（每星期使用一次）。</p>
+                    <div class="product-notice">吸附負能量，去除污垢氣、調整磁場(每星期一次)&#10;711賣貨便寄出 名字：手機：門市：</div>
+                    <a href="https://p.ecpay.com.tw/E327560" target="_blank" class="btn btn-purple" style="padding:8px 12px; font-size:13px; width:auto; max-width:120px; margin-left:auto;">💎 前往購買</a>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-header">
+                        <span class="product-title">🛡️ 盧恩符文飾品</span>
+                        <span class="product-price">$32,000</span>
+                    </div>
+                    <div class="product-spec">✨ 規格：北歐古老秘術·尊榮全訂製</div>
+                    <p class="product-desc">功效：由導師親自依照緣主星盤，手工雕刻對應符文，提供全方位終身級的能量防護與運勢加持。</p>
+                    <div class="product-notice">備註：需訂製溝通。</div>
+                    <a href="https://p.ecpay.com.tw/7158A81" target="_blank" class="btn btn-purple" style="padding:8px 12px; font-size:13px; width:auto; max-width:120px; margin-left:auto;">⚒️ 私訊訂製</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+       【控制中心 JavaScript 邏輯庫：78張全牌義自動化隨機渲染引擎】
+       ========================================================================== -->
+    <script>
+        const majorNames = [
+            "愚者", "魔術師", "女祭司", "皇后", "皇帝", "教皇", "戀人", "戰車", 
+            "力量", "隱者", "命運之輪", "正義", "倒吊人", "死神", "節制", "惡魔", 
+            "高塔", "星星", "月亮", "太陽", "審判", "世界"
+        ];
+
+        const suits = [
+            { name: "權杖", element: "火元素", focus: "行動、工作、目標進展" },
+            { name: "聖杯", element: "水元素", focus: "情感、人際、內心感受" },
+            { name: "寶劍", element: "風元素", focus: "思緒、考驗、壓力與選擇" },
+            { name: "金幣", element: "土元素", focus: "物質、財運、現實基礎" }
+        ];
+        const ranks = ["王牌", "2", "3", "4", "5", "6", "7", "8", "9", "10", "侍從", "騎士", "王后", "國王"];
+
+        /* ==========================================================================
+           【奧特導師專屬：50組隨機神諭語句庫】
+           ========================================================================== */
+        const coreKeywords = {
+            // 【免費解牌專用】20組完全不同的隨機命運說法
+            up_free: [
+                "迎來突破與好兆頭！這正是你展現能力的黃金期，大膽跨步，好運自然水到渠成。",
+                "局勢目前相當穩健。只要你能守住底線、保持冷靜，事情正朝著對你有利的方向發展。",
+                "有新的轉機與強大的外在助力在悄悄萌芽。順應這個風向，能讓你事半功倍。",
+                "這代表最終會化險為夷、順利過關！只要心態保持積極，你將收穫豐碩的命運成果。",
+                "上蒼賦予你的智慧啟示：當前不論風雨，請專注於強化自身內能，外界的紛擾終將為你的核心信念讓路。",
+                "磁場中正有一股撥雲見日的上升氣流。過去讓你糾結的阻礙，近期將自動出現解套的生機。",
+                "這是一個適合重整旗鼓、建立秩序的絕佳訊號。只要依循腳踏實地的步調，成功的種子已經埋下。",
+                "當下正站在命運的十字路口，而幸運之神明顯向你傾斜。請相信你的直覺，大膽做出選擇。",
+                "這道能量暗示著事物的核心正在穩固前進。身邊即將出現提攜你的貴人，請保持開放的心態。",
+                "目前正是豐收的前兆。雖然仍需付出一些耐性，但付出的汗水近期將轉化為看得見的實際回報。",
+                "當前局勢正處於天時地利人和的交界點。過去累積的實力即將轉化為實質成果，請準備好迎接蛻變。",
+                "這是一個充滿創造力與熱情的吉兆。只要順著內心的渴望去執行，眼前這條路將越走越寬廣。",
+                "磁場顯示有新的合作契機或情感連結正在萌芽。這段關係將帶給你意想不到的滋養與安全感。",
+                "當前的壓力只是暫時的烏雲。牌陣暗示著轉機就在細節裡，保持樂觀，光明就在不遠的前方。",
+                "這股能量象徵著內在的平靜與智慧正在覺醒。你有足夠的底氣去應對外在的一切變動，無須焦慮。",
+                "眼前的局勢比想像中還要樂觀。過去的瓶頸即將鬆動，這正是你主動出擊、反客為主的最佳時機。",
+                "命運的齒輪正在加速轉動，並將你推向更有利的位子。請放下猶豫，顺著這股浪潮前前進。",
+                "這是一個重整旗鼓、展現魄力的好預兆。只要能保持思緒清晰、言行一致，目標將觸手可及。",
+                "當前的磁場充滿了療癒與修復的能量。不論過去受了什麼委屈，當下都將迎來和解與圓滿的契機。",
+                "上蒼正在為你鋪路。當前的考驗不過是淬鍊你光芒的過程，好運已經在終點等著你。"
+            ],
+            down_free: [
+                "當前正處於盲目亂衝、力量內耗的盲區。你需要停下腳步重新校正大方向，避免白費力氣。",
+                "此時感到疑惑或抗拒改變。如果一味用老方法死守，很容易讓自己卡在瓶頸中動彈不得。",
+                "外在環境的壓力或干擾比較多，容易出現是非、噪音或小人阻礙。一定要保持最高警惕。",
+                "這是一段需要沉澱與除障的修煉期。此路暫時受阻，是在提醒你要尋求開運外力來破局。",
+                "上蒼賦予你的智慧啟示：內心的抗拒才是最大的圍牆。請試著放下偏執，主動清理隱形障礙，好運必能不請自來。",
+                "目前正遭遇短暫的能量低潮。過多的焦慮與猜忌正在腐蝕你的信心，建議先靜心調氣，切勿盲目投資或盲信他人。",
+                "這代表身邊的溝通管道出現了隱形阻塞。有些話沒說清楚，容易造成誤會疊加，請謹言慎行以免引來口舌是非。",
+                "當前有過度留戀過去、逃避現實的傾向。如果遲遲不肯踏出舒適圈，機會將在猶豫不決中悄悄流逝。",
+                "磁場中出現了利益受損或方向偏離的警訊。這是在提醒你，目前所信任的人或環境可能存在盲點，需多加留心。",
+                "當下正處於欲速則不達的泥潭中。越想快點看到結果，反而越容易在細節上出錯，建議放慢腳步、重新佈局。",
+                "這代表內在的恐懼被外在環境放大了。你可能被虛假的表象所迷惑，導致自己裹足不前、自亂陣腳。",
+                "目前的能量場有些散亂。這是在提醒你近期不宜輕舉妄動，更要提防身邊不和諧的聲音，以免被割韭菜。",
+                "這股能量暗示著事物正處於停滯不前的膠著狀態。你需要打破常規的思維，甚至借助外部科儀來打破這個悶局。",
+                "當前有透支體力或精神內耗的跡象。如果一直勉強自己硬撐，局勢只會越弄越僵，適時示弱也是一種智慧。",
+                "這代表一場隱形的信任危機。周遭的風向似乎不太友善，在看清事實真相之前，切記不可輕易交出底牌。",
+                "當下的時局充滿了不確定性。盲目跟風只會讓你離原本的目標越來越遠，請務必找回自己核心的定力。",
+                "這是一個典型的能量逆流訊號。代表你目前所投入的方向可能與自身的天命磁場相衝突，是時候做出修正了。",
+                "磁場顯示身邊正有小人暗中牽絆。有些是非並非空穴來風，請保持低調，並盡快清理週邊的負面能量。",
+                "當前正面臨決策上的主觀盲區。過度固執己見只會讓你忽視了最關鍵的潛在風險，請試著多聽聽客觀建議。",
+                "這代表能量的流失與付出的不對等。付出得多卻收穫得少，說明當前的策略必須大刀闊斧地進行改革。"
+            ],
+
+            // 【付費解牌專用】30組大開天機專屬命運報告文本
+            up_premium: [
+                "【宿命啟示】此牌直指天命核心！你的靈魂正迎來一場高維度的覺醒與翻盤。這股能量將徹底洗刷過去的陰霾，為你打開一條直通世俗成功的黃金大道，請做好萬全準備承接這份宇宙厚禮。",
+                "【金流觀測】當前物質財富的磁場正處於極度興旺的擴張期。這是一個財路大開、福報顯化的絕對吉兆。只要維持現有的策略與行動力，你所求的財富與社會地位，近期將以翻倍的速度向你靠攏。",
+                "【命運轉機】這是一個不容錯過的重大因果轉折點！過去對你的所有不公、壓榨與委屈，在此時都將轉化為命運反彈的強大燃料。貴人已在暗中為你布陣，局勢即將迎來大快人心的全面翻轉。",
+                "【事業指引】權力與榮譽的磁場正在你的頭頂匯聚。這張牌強烈預示著你在職場、事業或學業上的話語權將獲得飛躍性的提升。不論面對何種競爭，你都將以王者的姿態勝出，請大膽展現你的鋒芒。",
+                "【因果神諭】此乃上蒼賜予你的無上開悟之光。當前的你，不論在外在面臨何種考驗，內在的法力與直覺都已達到巔峰。請順應這股純淨的宇宙能量，你的每一個決定都將得到天地磁場的全力護持。",
+                "【能量爆發】你體內的行動力與創造力正在迎來一場井噴。過去停滯不前的項目或關係，將在近期獲得決定性的突破。這是一段無堅不摧的黃金期，任何企圖阻擋你的人事物都將自討苦吃。",
+                "【關係開運】情感與人際磁場正散發著無與倫比的溫暖光芒。這張牌預示著一段高質量的靈魂連結即將確立，或是現有的誤會將徹底冰釋。你將在愛與被愛的氛圍中，獲得極大的安全感與滋養。",
+                "【命運護航】宇宙正在為你的核心願望開綠燈。這是一個心想事成的強效顯化訊號。請放下所有的質疑與不安，以最自信的姿態去擁抱即將到來的名利與財富，你完全配得上這樣的尊榮。",
+                "【智慧清明】你的思緒正處於前所未有的澄澈狀態。那些過去讓你百思不得其解的困局，近期將會豁然開朗。這是一個適合簽約、擴張、做重大決策的黃金時刻，勝利的旗幟已然為你升起。",
+                "【世俗豐收】土元素與火元素的完美交融，為你帶來了無可動搖的現實基礎。這張牌代表你的努力已經通過了命運的考核，接下來你將收穫豐厚的物質回報與穩固的社會聲譽，根基無比扎實。",
+                "【大將之風】局勢正牢牢掌控在你的手中。這股能量賦予你無與倫比的領導力與感染力，身邊的人將不由自主地信服你、追隨你。請拿出你的魄力，帶領團隊或自己衝向更高的巔峰。",
+                "【福星高照】這是一張自帶防護罩的超級吉牌。它暗示著近期不論你遇到多大的風浪，都能在關鍵時刻化險為夷、因禍得福。有強大的先祖或神明磁場在暗中庇佑著你，請大膽前行。",
+                "【破繭成蝶】舊有的限制即將被你親手撕裂。這張牌代表你即將告別過去那個唯唯諾諾、受制於人的自己，以全新、更高傲的姿態站上屬於你的舞台。你的光芒將再也無法被掩蓋。",
+                "【心靈契合】水元素的純淨能量正在灌注你的心靈。這預示著你的直覺力、藝術天賦或共情能力將達到歷史新高。這段時間非常適合進行心靈層面的調養，生活將回歸最舒適的節奏。",
+                "【乾坤大挪移】這股能量代表一種正向的、翻天覆地的巨大變革。雖然變動的過程可能有些迅速，但它帶來的結果卻是將你從泥潭中徹底解救出來。請擁抱這場命運的洗禮，它會帶你上岸。",
+                "【名利雙收】你的聲望正在以驚人的速度向外擴散。近期不論是做個人品牌、自媒體還是職場表現，都將迎來萬眾矚目的高光時刻。請保持你的專業與熱情，大把的機會與財富正排隊而來。",
+                "【穩操勝算】這是一個完美的收尾與全新高級起點的交織。代表你目前所憂慮的事情，最終會以一種最符合你利益的方式圓滿落幕。這不僅是能力的勝利，更是你多年福報的必然顯現。",
+                "【強者恆強】這股磁場賦予你驚人的韌性與鬥志。不論對手多麼強大，不論環境多麼惡劣，你都能憑藉著超群的智慧與耐力，硬生生地拼出一條血路。你就是這個局裡的最終贏家。",
+                "【靈感如泉】掌管智慧與創新的能量正在你身上流淌。近期你將會冒出許多價值連城的點子，或是找到困擾已久的技術突破口。請務必隨手記錄下來，這些靈感將成為你未來發家致富的關鍵。",
+                "【天緣湊巧】這是一個奇蹟般的宿命邂逅訊號。你將會在最意想不到的地點、最意想不到的時間，遇到改變你後半生軌跡的核心貴人或核心機會。命運已經安排妥當，請靜候佳音。",
+                "【五福臨門】你整體的氣運正在迎來全方位的觸底反彈。財運、健康、事業、人際與家庭都將逐步步入正軌。這種全方位的磁場調和非常少見，建議多做善事、保持感恩，讓好運延續。",
+                "【獨佔鰲頭】在當前的競爭環境中，你的優勢即將變得無可替代。這張牌顯示出你具備了核心的降維打擊能力，對手只能望塵莫及。請保持你的高標準，屬於你的時代即將開啟。",
+                "【正氣凜然】這是一股強大的辟邪與除障能量。代表你自身的正能量場正在不斷擴大，那些曾經試圖在背後搞小動作、放冷箭的小人，近期將遭到命運的強烈反噬，不攻自破。",
+                "【落地生根】漂泊不定的心態即將在近期找到歸宿。這張牌代表不論是置產、創業還是定居，你都將找到一個能讓你源源不斷吸取能量的風水寶地。生活將變得無比踏實、有尊嚴。",
+                "【點石成金】你目前的運勢具備了強大的轉化能力。即使接手的是一爛攤子，你也能憑藉著獨到的眼光與手腕，將其改造成日進斗金的優質項目。這正是考驗你商業奇才的時刻。",
+                "【圓滿覺醒】宇宙的奧秘正透過這張牌向你招手。你已經看穿了周遭許多人情世故的虛偽本質，不再輕易被外界的道德綁架所束縛。這種精神上的絕對自由，將引領你走向真正的強大。",
+                "【勢如破竹】這股能量就如同奔騰的江水，沒有任何人能阻擋你前進的步伐。近期如果有想開拓的新市場、新領域，請毫不猶豫地全速推進，宇宙會為你的勇氣奉上最豐厚的戰利品。",
+                "【德高望重】你的影響力正在深入人心。身邊的人會開始主動尋求你的庇護與指導，你也將在幫助他人的過程中，獲得無與倫比的成就感與更高的社會階層。這是大愛無疆的顯化。",
+                "【天賜良緣】這是一個極具神聖契約感的吉兆。代表你所詢問的事情將會締結出非常穩固、互利共贏的長期盟約。不論是商業合夥還是婚姻承諾，都將在天地見證下走向永恆。",
+                "【王者歸來】這是專屬於歷經劫難後、重新登基的終極神諭！過去的所有打擊都沒能將你擊垮，反而讓你練就了金剛不壞之身。現在，屬於你的榮耀、財富與話語權將全數回歸，請傲視群雄。"
+            ],
+            down_premium: [
+                "【天機警示】大凶之兆悄悄逼近！此牌直指你當前磁場正遭受嚴重的負能量侵蝕。潛意識中的恐懼與盲目衝動正在將你推向萬劫不復的深淵，若不及時停下並尋求高階開運科儀除障，後果不堪設想。",
+                "【破財警訊】極度危險的財富流失訊號！代表你目前的金流渠道正出現巨大的隱形缺口，身邊似乎有極為貪婪的靈體或小人正在暗中瘋狂吸食你的財氣。近期絕不可進行任何投資，並需立即補滿財庫。",
+                "【小人纏身】口舌是非與背後冷箭已經密佈在你的生活周遭。這張牌強烈暗示你正處於一個極不友善的隱形風暴中心。你所信任的某個熟人可能正在暗中算計、出賣你，請立刻築起心靈防護罩。",
+                "【盲區現形】你已經陷入了嚴重的固執與自我懷疑的死胡同。當前的你，完全被虛假的表象所矇蔽，正在用錯誤的方法做無謂的掙扎。這種內耗只會加速氣運的敗壞，必須立刻尋求外部力量打破悶局。",
+                "【命運泥潭】這是一段極其沉重的宿命業力修煉期。代表你目前所求之事正受到過去累積的負面因果強力阻撓，此路暫時被死死封鎖。這是在強烈警告你，不可硬闖，唯有先除穢淨化，運勢方能轉機。",
+                "【能量透支】你的精神與肉體磁場已經發出了嚴重的紅色警報。長期的內耗與壓力讓你的防禦力降到了冰點，這不僅會招來現實中的疾病，更會讓周遭的低頻邪氣有機可乘。請立刻停止自我折磨。",
+                "【信任瓦解】這是一個充滿背叛與幻滅風險的危險訊號。你眼前的合作關係、友情甚至感情，基石可能早已腐爛。過度天真只會讓你成為別人的墊腳石，請立刻收回你的盲目信任，保持冷靜。",
+                "【欲速不達】利令智昏的急躁情緒正在毀掉你多年累積的基業。這張牌是在嚴厲警告你，當前的時機點完全不對，任何想抄捷徑、一夜暴富的念頭，最終都會變成誘騙你入局的致命陷阱。",
+                "【畫地為牢】你正在被自己編織的恐懼牢籠死死困住。外在的困難其實只有三分，但你內心的焦慮卻放大了到十分。這種嚴重的悲觀磁場正在不斷吸引更多的倒楣事發生，必須立刻斬斷這種惡性循環。",
+                "【外強中乾】表面的風光掩蓋不了核心競爭力正在流失的殘酷現實。這張牌無情地指出，你目前的專案或事業正處於泡沫化的邊緣，如果再不進行大刀闊斧地底層改革，崩盤只在旦夕之間。",
+                "【惡性競爭】你正處於一個充滿惡意與嫉妒的修羅場中。身邊的同行、同事甚至是親近的人，正用極不光彩的手段企圖將你拉下馬。此時切記不可意氣用事，保持低調、暗中積蓄力量才是上策。",
+                "【方向迷失】你目前的所作為，已經嚴重偏離了你命中注定的天命軌跡。這種南轅北轍的努力只會讓你越走越痛苦、越過越迷茫。這是宇宙在強行踩煞車，逼你重新審視人生的大方向。",
+                "【情絲作繭】情感磁場正處於極度不健康的畸形狀態。執著於一個不對的人，或是沉溺於一段充滿有害毒素的關係中，正在瘋狂消耗你的正能量與財運。這張牌勸你當斷則斷，否則必受其害。",
+                "【孤立無援】四面楚歌的窒息感正在向你襲來。在關鍵時刻，你發現身邊竟然沒有一個人能靠得住，每個人都在冷眼旁觀甚至落井下石。這是在提醒你，必須學會獨立，並徹底清洗你的人際圈。",
+                "【業力引爆】過去你刻意忽視、逃避的歷史遺留問題，在此時集體引爆。不論是財務黑洞、感情爛攤子還是職場隱患，都已經到了無法再隱瞞的臨界點。硬著頭皮面對並尋求法力加持，是唯一的出路。",
+                "【智慧蒙塵】貪婪、執念或憤怒正在短路你的理智。近期你做出的判斷有高達八成的機率會是致命的失誤。這張牌強烈建議你封關謝客、暫停一切重大計畫，等磁場恢復乾淨後再做打算。",
+                "【江郎才盡】你引以為傲的技能或核心優勢，在當前的時代浪潮面前正面臨著被淘汰的巨大危機。這種深深的焦慮感並非空穴來風，如果不肯放下身段重新學習、重組基因，很快就會被邊緣化。",
+                "【風聲鶴唳】你目前的心理防線已經徹底崩潰，一點風吹草動都能讓你驚慌失措。這種極度不穩定的能量場會嚴重干擾你的判斷力與日常氣運。建議立刻遠離低頻環境，尋求導師的能量護航。",
+                "【倒行逆施】這代表一種與大勢所趨完全背道而馳的錯誤堅持。你自以為是的英雄主義，在殘酷的現實規規律面前不過是以卵擊石。宇宙在勸你及時收手、順應天時，逆天改命需要的是智慧而非蠻力。",
+                "【過河拆橋】你即將或正在遭遇一場令人寒心的背叛。過去你真心幫助過的人，在他們得勢後反而轉過頭來打壓你、抹黑你。這段刻骨銘心的教訓是在告訴你：升米恩、斗米仇，行善亦需帶有鋒芒。",
+                "【作法自斃】你過去為了走捷徑而採取的一些灰色手段或小聰明，現在正變成套在你脖子上的致命繩索。天網恢恢疏而不漏，這些隱形負債正開始扣除你的現實福報，請立刻誠心懺悔並廣行善事。",
+                "【作繭自縛】過度的完美主義與強迫症，正成為扼殺你創造力與行動力的最大元兇。你把大把的黃金時間浪費在毫無意義的細節內耗上，卻眼睜睜看著大好時機被競爭對手搶走，令人痛心。",
+                "【意氣之爭】你目前正把寶貴的生命能量浪費在毫無價值的面子之爭、口舌之辯上。贏了面子卻輸了裡子，甚至還因此結下了極深的宿怨。這張牌嚴厲警告你：成大事者不糾結，請立刻抽身。",
+                "【進退失據】你目前正處於前狼後虎的尷尬夾縫中。前進一步是懸崖，後退一步是火海。這種動彈不得的痛苦，說明你當前的能量維度太低，必須透過強效的磁場充能，才能看清第三條隱形出路。",
+                "【名譽受損】一場精心策劃的抹黑、謠言或公關危機正悄悄在你的背後醞釀。那些嫉跡你成就的小人正試圖用骯髒的手段摧毀你的社會信譽。請務必保持高度警惕，注意保留一切關鍵證據。",
+                "【玩物喪志】沉溺於低級的感官刺激、虛擬娛樂或無意義的社交，正像寄生蟲一樣瘋狂蠶食著你的野心與才華。這張牌是命運敲響的警鐘，再不戒掉這些精神鴉片，你將徹底淪為平庸之輩。",
+                "【氣運油盡】你當前的幸運值已經跌到了歷史最低點，基本處於「喝水都會塞牙縫」的極端狀態。此時的你防禦全無，任何微小的外在打擊都可能引發連鎖崩盤。建議閉門謝客，恭請靈鹽重整防護罩。",
+                "【明珠投暗】你的才華、真心與付出，在當前的環境或這段關係中，完全被當作廉價的理所當然。他們不僅不珍惜，反而百般挑剔。這張牌是在心疼你，提醒你該是時候高傲地轉身離開了。",
+                "【根基動搖】你一直賴以生存的經濟來源、核心人脈或感情支柱，近期將迎來一場毫無預警的強烈震盪。這場危機暴露了你過去一直不願面對的底層漏洞，拆東牆補西牆的時代已經宣告結束。",
+                "【終局審判】避無可避的宿命重擊！這張牌代表你當前詢問的事情，正迎來因果報應的總結算。如果過去種的是惡因，此刻將收穫毀滅性的苦果。這是命運逼你徹底死一回、再重新投胎的絕望神諭。"
+            ]
+        };
+
+        let drawnPremiumCards = [];
+
+        function switchQianbing(count, price, url, btn) {
+            document.getElementById('qianbing-price').innerText = `$${price.toLocaleString()}`;
+            document.getElementById('qianbing-link').href = url;
+            const buttons = btn.parentElement.querySelectorAll('.spec-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function tabSwitch(pageId) {
+            document.getElementById('divination-page').style.display = 'none';
+            document.getElementById('shop-page').style.display = 'none';
+            document.getElementById(pageId).style.display = 'block';
+            document.getElementById('tab-divination').classList.remove('active');
+            document.getElementById('tab-shop').classList.remove('active');
+            
+            if(pageId === 'divination-page') {
+                document.getElementById('tab-divination').classList.add('active');
+            } else {
+                document.getElementById('tab-shop').classList.add('active');
+            }
+            document.querySelector('.content-scroll').scrollTo(0, 0);
+        }
+
+        /* ==========================================================================
+           【升級版隨機抽選引擎】保證每張牌的 displayName 與隨機說法綁定
+           ========================================================================== */
+        function drawUniqueCards(count, isPremium = false) {
+            let cardPool = [];
+            majorNames.forEach(name => cardPool.push({ name: name, type: "major", detail: "重大核心命運主軸" }));
+            suits.forEach(suit => {
+                ranks.forEach(rank => {
+                    cardPool.push({ 
+                        name: `${suit.name}${rank}`, 
+                        type: "minor", 
+                        detail: `${suit.element}影響（側重${suit.focus}）` 
+                    });
+                });
+            });
+
+            // 費雪耶茲隨機洗牌演算法
+            let shuffled = [...cardPool].sort(() => 0.5 - Math.random());
+            let results = [];
+            
+            // 依據是否付費，抓取對應的語句庫
+            const upTextPool = isPremium ? coreKeywords.up_premium : coreKeywords.up_free;
+            const downTextPool = isPremium ? coreKeywords.down_premium : coreKeywords.down_free;
+
+            // 隨機打亂語句庫的索引，確保每次抽牌對應到的說法完全隨機
+            let upIndices = [...Array(upTextPool.length).keys()].sort(() => 0.5 - Math.random());
+            let downIndices = [...Array(downTextPool.length).keys()].sort(() => 0.5 - Math.random());
+            
+            for(let i = 0; i < count; i++) {
+                const isUpright = Math.random() >= 0.5;
+                const orientationStr = isUpright ? "正位" : "逆位";
+                
+                // 根據正逆位與隨機索引抓取完全不同的說法
+                let baseTxt = "";
+                if (isUpright) {
+                    let randomIndex = upIndices[i % upIndices.length];
+                    baseTxt = upTextPool[randomIndex];
+                } else {
+                    let randomIndex = downIndices[i % downIndices.length];
+                    baseTxt = downTextPool[randomIndex];
+                }
+                
+                results.push({
+                    displayName: `${shuffled[i].name} (${orientationStr})`,
+                    text: `【${shuffled[i].name} · ${orientationStr}】\n此牌反映出對應此時局的${shuffled[i].detail}。\n${baseTxt}`
+                });
+            }
+            return results;
+        }
+
+        // 一階：免費聖三角占卜流程
+        function startDivinationFlow() {
+            const name = document.getElementById('user-name').value;
+            const birthday = document.getElementById('user-birthday').value;
+            const question = document.getElementById('user-question').value;
+
+            if (!name || !birthday || !question) {
+                alert("請填寫 姓名、西元生日 與 占卜問題，以便導師為您連接磁場。");
+                return;
+            }
+
+            document.getElementById('result-area').style.display = 'none';
+            const loadingArea = document.getElementById('loading-area');
+            loadingArea.style.display = 'block';
+            loadingArea.scrollIntoView({ behavior: 'smooth' });
+
+            setTimeout(() => {
+                loadingArea.style.display = 'none';
+                
+                // 洗出不重複的 3 張免費專用隨機牌
+                const freeCards = drawUniqueCards(3, false);
+
+                document.getElementById('slot-p').innerText = freeCards[0].displayName;
+                document.getElementById('slot-n').innerText = freeCards[1].displayName;
+                document.getElementById('slot-f').innerText = freeCards[2].displayName;
+
+                const analysis = `緣主 ${name}，為您布下的免費【78張聖三角全隨機牌陣】感應如下：\n\n` +
+                                 `▶️ 過去時局軌跡：\n${freeCards[0].text}\n\n` +
+                                 `▶️ 現在核心現狀：\n${freeCards[1].text}\n\n` +
+                                 `▶️ 未來命運指引：\n${freeCards[2].text}\n\n` +
+                                 `💡 導師總結：你當前詢問的「${question}」，整體盤面仍有極佳的調和與翻轉空間，但此時切記不可盲目等待，必須借助外在的火元素或障礙清理法科儀，才能加速破局。`;
+
+                document.getElementById('result-text').innerText = analysis;
+
+                let recommendTitle = "🔮 智慧魔法推薦：🕯️ 塔羅魔法蠟燭 (小)";
+                let recommendUrl = "https://p.ecpay.com.tw/4B46DBD";
+                let recommendText = "感應到您當前整體磁場需要微調。建議恭請萬用「塔羅魔法小蠟燭」，點燃對應能量穩定運勢。";
+
+                if (question.includes("錢") || question.includes("財") || question.includes("事業") || question.includes("工作")) {
+                    recommendTitle = "🔮 智慧魔法推薦：🥮💰 塔羅錢餅招財儀式 (3顆)";
+                    recommendUrl = "https://p.ecpay.com.tw/B8316FC";
+                    recommendText = "您的提問牽涉到高強度的財富與事業磁場。建議配合奧特商店最熱門的「錢餅招財儀式」，強效補滿財庫！";
+                } else if (question.includes("小人") || question.includes("討厭") || question.includes("是非") || question.includes("吵")) {
+                    recommendTitle = "🔮 智慧魔法推薦：💥 燒小人儀式";
+                    recommendUrl = "https://p.ecpay.com.tw/354882C";
+                    recommendText = "感應到您的生活磁場周遭有負能量口舌干擾。建議配合「燒小人儀式」驅散防小人，讓貴人浮現。";
+                }
+
+                document.getElementById('recommend-area').innerHTML = `
+                    <h4 style="color: #ffb74d; margin-bottom: 5px; font-size:14px;">${recommendTitle}</h4>
+                    <p style="font-size: 12px; color: #d0d0d0; margin-bottom: 8px;">${recommendText}</p>
+                    <a href="${recommendUrl}" target="_blank" class="btn btn-purple" style="padding: 6px 12px; font-size: 12px; width: auto; display: inline-block;">🔍 查看商品</a>
+                `;
+
+                // 預先為二階高階付費陣洗出 5 張完全獨立的付費新牌義
+                drawnPremiumCards = drawUniqueCards(5, true);
+
+                const resultArea = document.getElementById('result-area');
+                resultArea.style.display = 'block';
+                resultArea.scrollIntoView({ behavior: 'smooth' });
+            }, 2500);
+        }
+
+        // 綠界付費前的存檔機制
+        function checkPremiumForm() {
+            const name = document.getElementById('user-name').value;
+            const birthday = document.getElementById('user-birthday').value;
+            const question = document.getElementById('user-question').value;
+
+            if (!name || !question) {
+                alert("請先完成上方免費占卜，再進行高階解鎖。");
+                return false;
+            }
+
+            localStorage.setItem('tarot_user_name', name);
+            localStorage.setItem('tarot_user_birthday', birthday);
+            localStorage.setItem('tarot_user_question', question);
+            return true;
+        }
+
+        // 二階：付費解鎖 5 張牌解答報告
+        function unlockPremiumContent() {
+            const premiumLoadingArea = document.getElementById('premium-loading-area');
+            const premiumGate = document.getElementById('premium-gate');
+            
+            document.getElementById('gate-overlay').style.display = 'none';
+            premiumLoadingArea.style.display = 'block';
+            premiumLoadingArea.scrollIntoView({ behavior: 'smooth' });
+            
+            setTimeout(() => {
+                premiumLoadingArea.style.display = 'none';
+                premiumGate.classList.add('unlocked');
+                
+                const name = document.getElementById('user-name').value || localStorage.getItem('tarot_user_name') || "緣主";
+                const question = document.getElementById('user-question').value || localStorage.getItem('tarot_user_question') || "當前所求之事";
+                
+                if (drawnPremiumCards.length === 0) {
+                    drawnPremiumCards = drawUniqueCards(5, true);
+                }
+
+                document.getElementById('celtic-s1').innerText = drawnPremiumCards[0].displayName;
+                document.getElementById('celtic-s2').innerText = drawnPremiumCards[1].displayName;
+                document.getElementById('celtic-s3').innerText = drawnPremiumCards[2].displayName;
+                document.getElementById('celtic-s4').innerText = drawnPremiumCards[3].displayName;
+                document.getElementById('celtic-s5').innerText = drawnPremiumCards[4].displayName;
+
+                const fullAiReport = `【奧特神諭 · 78張隨機量子磁場高階5張牌解答報告】\n\n` +
+                    `觀測緣主：【${name}】\n` +
+                    `核心迷惘：===「${question}」===\n\n` +
+                    `🎯 經由高階塞爾特 5 張隨機牌陣深度感應，為您推演的終極因果如下：\n\n` +
+                    `🔮 位置 ① · 核心現狀剖析\n${drawnPremiumCards[0].text}\n\n` +
+                    `🔮 位置 ② · 潛意識幽暗盲點（內心深處的不自覺阻礙）\n${drawnPremiumCards[1].text}\n\n` +
+                    `🔮 位置 ③ · 環境外在干擾（身邊磁場的噪音與牽絆）\n${drawnPremiumCards[2].text}\n\n` +
+                    `🔮 位置 ④ · 最終命運結局指引（宇宙賦予你的上岸出路）\n${drawnPremiumCards[3].text}\n\n` +
+                    `🔮 位置 ⑤ · 導師天機神諭（針對核心缺口的專屬點評）\n${drawnPremiumCards[4].text}\n\n` +
+                    `💡 奧特導師萬用點撥：\n高階5張全盤神諭天機今日已為你全數顯化。看清這層因果，說明你已經拿回了命運的主導權。順應天時，借力開運魔法，即刻破繭成蝶！`;
+
+                document.getElementById('premium-ai-analysis').innerText = fullAiReport;
+                
+                renderPremiumShopRecommend(question);
+                premiumGate.scrollIntoView({ behavior: 'smooth' });
+
+                // 清除金流暫存防止重複發動
+                localStorage.removeItem('tarot_user_name');
+                localStorage.removeItem('tarot_user_birthday');
+                localStorage.removeItem('tarot_user_question');
+            }, 3000); 
+        }
+
+        function renderPremiumShopRecommend(question) {
+            let title = "🔮 頂級法力推薦：🥮💰 塔羅錢餅招財儀式 (9顆)";
+            let url = "https://p.ecpay.com.tw/4E096D9";
+            let desc = "根據高階宿命因果，您的世俗財庫有較大缺口，建議直接恭請頂級 9 顆錢餅法力灌注，進行深層財路大補！";
+
+            if (question.includes("小人") || question.includes("是非") || question.includes("討厭")) {
+                title = "🔮 頂級除障推薦：💥 邪氣散 💢 燒小人儀式";
+                url = "https://p.ecpay.com.tw/354882C";
+                desc = "五牌大陣顯示阻礙來自周遭負能。恭請「燒小人科儀」能精準斬斷背後口舌是非，還原明淨氣場。";
+            } else if (!question.includes("錢") && !question.includes("財")) {
+                title = "🔮 氣場重整推薦：🕯️✨ 塔羅魔法蠟燭 (大)";
+                url = "https://p.ecpay.com.tw/4C6FE85";
+                desc = "運勢正處於關鍵轉折點。建議點燃大容量能量加強罐魔法蠟燭，強力破開膠著局勢！";
+            }
+
+            document.getElementById('premium-shop-recommend').innerHTML = `
+                <h4 style="color: #03dac6; margin-bottom: 5px; font-size:14px;">${title}</h4>
+                <p style="font-size: 12px; color: #d0d0d0; margin-bottom: 8px;">${desc}</p>
+                <a href="${url}" target="_blank" class="btn btn-cyan" style="padding: 6px 12px; font-size: 12px; width: auto; display: inline-block;">🔥 立即奉請開運</a>
+            `;
+        }
+
+        // 測試密碼解鎖功能（已全面整合修復）
+        function askTestPassword() {
+            const pwd = prompt("請輸入店長專屬測試密碼：");
+            // 完美兼容防呆去空白，並同時支援 0922668125密碼
+            if (pwd && (pwd.trim() === "0922668125" )) {
+                alert("店長權限驗證通過！開始無條件排陣解鎖。");
+                unlockPremiumContent();
+            } else {
+                alert("密碼錯誤，天機不可冒犯。");
+            }
+        }
+
+        // 監聽綠界付款成功回跳頁面自動解鎖
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('pay') === 'success') {
+                const savedName = localStorage.getItem('tarot_user_name');
+                const savedBirthday = localStorage.getItem('tarot_user_birthday');
+                const savedQuestion = localStorage.getItem('tarot_user_question');
+
+                if (savedName) document.getElementById('user-name').value = savedName;
+                if (savedBirthday) document.getElementById('user-birthday').value = savedBirthday;
+                if (savedQuestion) document.getElementById('user-question').value = savedQuestion;
+
+                // 觸發解鎖
+                unlockPremiumContent();
+            }
+        });
+    </script>
+</body>
+</html>
